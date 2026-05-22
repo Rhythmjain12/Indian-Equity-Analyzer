@@ -1,0 +1,237 @@
+# Core Settings
+currency: INR
+index: NIFTY50
+timezone: Asia/Kolkata
+
+# DCF Valuation Defaults
+dcf:
+  horizon_years: 10
+  terminal_growth_default: 0.03
+  terminal_growth_min: 0.01
+  terminal_growth_max: 0.035
+  wacc_seed: 0.09
+  equity_risk_premium: 0.065
+  risk_free_rate_tenor: "10Y"
+
+# Forecasting
+forecast:
+  # Price/technical momentum forecasting (short-term)
+  price_horizon_days: 90
+  # Fundamental/earnings forecasting (long-term)
+  fundamental_horizon_years: 3
+  models:
+    - arima
+    - prophet
+  min_data_points: 252
+  confidence_threshold: 0.7
+  max_mape_for_full_score: 0.15
+
+# Peer Selection
+peers:
+  min_peers: 3
+  marketcap_window: [0.5, 5.0]
+  marketcap_window_fallback: [0.2, 10.0]
+
+# Scoring Weights (must sum to 1.0)
+weights:
+  # Competitive/Moat pillar is intentionally disabled in MVP.
+  # See README "Product decisions" — current moat data is too sparse
+  # to differentiate; surfacing it would inject noise into the score.
+  # Weight is redistributed to Fundamental (+10pp), Valuation (+5pp),
+  # Risk (+5pp). Forecast unchanged.
+  fundamental: 0.40
+  competitive: 0.00
+  risk: 0.25
+  valuation: 0.25
+  forecast: 0.10
+
+# Rating Thresholds
+ratings:
+  strong_buy:
+    min: 80
+    max: 100
+    emoji: "⭐⭐⭐⭐⭐"
+    label: "Strong Buy"
+  buy:
+    min: 65
+    max: 79
+    emoji: "⭐⭐⭐⭐"
+    label: "Buy"
+  hold:
+    min: 50
+    max: 64
+    emoji: "⭐⭐⭐"
+    label: "Hold"
+  avoid:
+    min: 35
+    max: 49
+    emoji: "⭐"
+    label: "Avoid"
+  high_risk:
+    min: 0
+    max: 34
+    emoji: "❌"
+    label: "High Risk"
+
+# Data Confidence Thresholds
+data_confidence:
+  high:
+    min_completeness: 85
+  medium:
+    min_completeness: 60
+  low:
+    min_completeness: 0
+
+# Required Metrics for Completeness Calculation
+required_metrics:
+  fundamental:
+    - revenue_3y
+    - revenue_5y
+    - ebitda_margin
+    - roe
+    - roce
+    - roic
+    - cfo
+    - net_profit
+    - fcf
+    - debt_equity
+    - net_debt_ebitda
+    - interest_coverage
+  competitive:
+    - market_cap
+    - industry
+    - sector
+    - peer_list
+  risk:
+    - promoter_holding
+    - promoter_pledge
+    - debt_equity
+    - earnings_volatility
+  valuation:
+    - pe_ratio
+    - pb_ratio
+    - ev_ebitda
+    - current_price
+    - eps
+  forecast:
+    - historical_prices
+    - volume
+
+# Data Sources Configuration
+sources:
+  nse:
+    enabled: true
+    priority: 1
+    rate_limit_per_minute: 10
+    base_url: "https://www.nseindia.com"
+    terms_checked: true
+    robots_respected: true
+  bse:
+    enabled: true
+    priority: 1
+    rate_limit_per_minute: 10
+    base_url: "https://www.bseindia.com"
+    terms_checked: true
+    robots_respected: true
+  yahoo_finance:
+    enabled: true
+    priority: 1
+    rate_limit_per_minute: 60
+    terms_checked: true
+    robots_respected: true
+  screener:
+    enabled: true
+    priority: 1
+    rate_limit_per_minute: 30
+    base_url: "https://www.screener.in"
+    terms_checked: true
+    robots_respected: true
+  rbi:
+    enabled: true
+    priority: 1
+    rate_limit_per_minute: 5
+    base_url: "https://www.rbi.org.in"
+    terms_checked: true
+    robots_respected: true
+  moneycontrol:
+    enabled: true
+    priority: 2
+    rate_limit_per_minute: 20
+    base_url: "https://www.moneycontrol.com"
+    terms_checked: true
+    robots_respected: true
+
+# Retry & Rate Limiting
+retry:
+  max_attempts: 3
+  base_delay_seconds: 1
+  max_delay_seconds: 60
+  exponential_base: 2
+
+# Circuit Breaker
+circuit_breaker:
+  failure_threshold: 5
+  reset_timeout_seconds: 300
+
+# Storage Paths
+storage:
+  raw_data_dir: "data/raw"
+  cache_dir: "data/cache"
+  reports_dir: "data/reports"
+  database_path: "data/equity_analyzer.db"
+
+# Gemini AI Configuration
+gemini:
+  model: "gemini-2.0-flash"
+  max_tokens: 2048
+  temperature: 0.3
+  max_calls_per_run: 50
+  batch_delay_seconds: 1
+
+# Canonical Test Universe (NIFTY 50 sample)
+canonical_universe:
+  - RELIANCE
+  - TCS
+  - HDFCBANK
+  - INFY
+  - ICICIBANK
+  - HINDUNILVR
+  - BHARTIARTL
+  - SBIN
+  - KOTAKBANK
+  - ITC
+  - BAJFINANCE
+  - LT
+  - AXISBANK
+  - ASIANPAINT
+  - MARUTI
+  - SUNPHARMA
+  - TITAN
+  - WIPRO
+  - ULTRACEMCO
+  - HCLTECH
+
+# Batch Processing
+batch:
+  checkpoint_interval: 10
+  timeout_per_stock_seconds: 300
+  max_workers: 4
+
+# Penalties & Adjustments
+penalties:
+  # CFO < Net Profit for 2+ years
+  cfo_accrual_penalty: 10
+  # Persistent negative FCF for mature businesses
+  negative_fcf_penalty: 15
+  # Promoter pledge > 50%
+  high_pledge_penalty: 20
+  # Audit qualification
+  audit_qualification_penalty: 25
+  # Low data completeness
+  low_data_completeness_penalty: 10
+
+# Disclaimer
+disclaimer: |
+  DISCLAIMER: This system is for educational and research purposes only.
+  It does not constitute SEBI-registered investment advice.
+  Always consult a qualified financial advisor before making investment decisions.

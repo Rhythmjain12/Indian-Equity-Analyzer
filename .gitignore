@@ -1,0 +1,104 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+data/raw/*
+data/cache/*
+data/reports/*
+!data/raw/.gitkeep
+!data/cache/.gitkeep
+!data/reports/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated outputs — reproducible from `equity-analyzer batch ...`
+outputs/
+!outputs/.gitkeep
+
+# Exploratory / scratch files
+temp_results.txt
+compounders_full.json
+*.bak
+*.tmp
+
+# Secrets
+.env.local
+.env.production
+secrets/
+
+# Logs
+logs/
+*.log
+
+# VCR cassettes (keep for CI)
+# tests/fixtures/*.yaml
